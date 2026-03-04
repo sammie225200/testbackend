@@ -1,0 +1,1384 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduGuide</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#080810;font-family:'Segoe UI',sans-serif;color:#fff}
+  ::-webkit-scrollbar{width:4px}
+  ::-webkit-scrollbar-track{background:#0d0d1a}
+  ::-webkit-scrollbar-thumb{background:#333;border-radius:99px}
+  select option{background:#1a1a2e;color:#fff}
+  @keyframes fadeSlideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes glow{0%,100%{box-shadow:0 0 20px #00f5ff33}50%{box-shadow:0 0 40px #00f5ff66}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+const neon={cyan:"#00f5ff",purple:"#bf00ff",green:"#00ff88",pink:"#ff0080",yellow:"#ffdd00"};
+
+const universities=[
+  {rank:1,name:"University of Lagos",shortName:"UNILAG",type:"Federal",state:"Lagos",course:"Computer Science",match:94,jamb:{required:200,student:241},olevel:[{subject:"Mathematics",grade:"A1",has:true},{subject:"English",grade:"B2",has:true},{subject:"Physics",grade:"B3",has:true},{subject:"Chemistry",grade:"C4",has:true},{subject:"Further Maths",grade:"C5",has:false}],fees:{min:"₦75,000",max:"₦120,000"},scholarships:["MTN Foundation","NNPC Scholarship","UI Merit Award"],screeningDate:"Feb 14 – Feb 28, 2025",deadline:"March 15, 2025",accreditation:"NUC Accredited",duration:"4 Years",color:neon.cyan},
+  {rank:2,name:"Obafemi Awolowo University",shortName:"OAU",type:"Federal",state:"Osun",course:"Computer Science",match:87,jamb:{required:200,student:241},olevel:[{subject:"Mathematics",grade:"A1",has:true},{subject:"English",grade:"B2",has:true},{subject:"Physics",grade:"B3",has:true},{subject:"Chemistry",grade:"C4",has:true},{subject:"Further Maths",grade:"C5",has:false}],fees:{min:"₦65,000",max:"₦95,000"},scholarships:["OAU Bursary","Ooni Foundation"],screeningDate:"Feb 20 – Mar 5, 2025",deadline:"March 20, 2025",accreditation:"NUC Accredited",duration:"4 Years",color:neon.purple},
+  {rank:3,name:"University of Ibadan",shortName:"UI",type:"Federal",state:"Oyo",course:"Computer Science",match:82,jamb:{required:200,student:241},olevel:[{subject:"Mathematics",grade:"A1",has:true},{subject:"English",grade:"B2",has:true},{subject:"Physics",grade:"B3",has:true},{subject:"Chemistry",grade:"C4",has:false},{subject:"Further Maths",grade:"C5",has:false}],fees:{min:"₦70,000",max:"₦110,000"},scholarships:["OPay–UI Scholarship","UI Merit Bursary"],screeningDate:"Mar 1 – Mar 15, 2025",deadline:"April 1, 2025",accreditation:"NUC Accredited",duration:"4 Years",color:neon.green},
+  {rank:4,name:"Ahmadu Bello University",shortName:"ABU",type:"Federal",state:"Kaduna",course:"Computer Science",match:76,jamb:{required:180,student:241},olevel:[{subject:"Mathematics",grade:"A1",has:true},{subject:"English",grade:"B2",has:true},{subject:"Physics",grade:"B3",has:true},{subject:"Chemistry",grade:"C4",has:true},{subject:"Further Maths",grade:"C5",has:false}],fees:{min:"₦50,000",max:"₦80,000"},scholarships:["ABU Merit Scholarship","Northern States Bursary"],screeningDate:"Mar 10 – Mar 24, 2025",deadline:"April 10, 2025",accreditation:"NUC Accredited",duration:"4 Years",color:neon.pink},
+  {rank:5,name:"University of Nigeria Nsukka",shortName:"UNN",type:"Federal",state:"Enugu",course:"Computer Science",match:71,jamb:{required:180,student:241},olevel:[{subject:"Mathematics",grade:"A1",has:true},{subject:"English",grade:"B2",has:true},{subject:"Physics",grade:"B3",has:true},{subject:"Chemistry",grade:"C4",has:false},{subject:"Further Maths",grade:"C5",has:false}],fees:{min:"₦55,000",max:"₦90,000"},scholarships:["UNN Bursary Award","PTDF Scholarship"],screeningDate:"Mar 18 – Apr 1, 2025",deadline:"April 20, 2025",accreditation:"NUC Accredited",duration:"4 Years",color:neon.yellow},
+];
+
+const waecSubjects=["Mathematics","English Language","Physics","Chemistry","Biology","Further Mathematics","Economics","Government","Literature","Geography","Accounting","Commerce"];
+const gradeOptions=["A1","B2","B3","C4","C5","C6","D7","E8","F9"];
+const steps=["Your Profile","Academics","Preferences","Results"];
+
+function Tag({label,color}){
+  return <span style={{background:`${color}18`,color,border:`1px solid ${color}44`,borderRadius:999,fontSize:11,padding:"3px 10px",fontWeight:600,letterSpacing:0.5}}>{label}</span>;
+}
+
+function MatchBar({pct,color}){
+  return(
+    <div style={{background:"#1a1a2e",borderRadius:999,height:8,overflow:"hidden",width:"100%",marginTop:4}}>
+      <div style={{height:"100%",borderRadius:999,width:`${pct}%`,background:`linear-gradient(90deg,${color},${color}99)`,boxShadow:`0 0 8px ${color}`}}/>
+    </div>
+  );
+}
+
+function ScorePill({required,student}){
+  const passed=student>=required;
+  return(
+    <div style={{background:passed?`${neon.green}15`:`${neon.pink}15`,border:`1px solid ${passed?neon.green:neon.pink}44`,borderRadius:10,padding:"10px 14px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}>
+      <div><div style={{color:"#888",fontSize:10,marginBottom:2}}>YOUR SCORE</div><div style={{color:passed?neon.green:neon.pink,fontSize:22,fontWeight:800}}>{student}</div></div>
+      <div style={{color:"#444",fontSize:18}}>vs</div>
+      <div><div style={{color:"#888",fontSize:10,marginBottom:2}}>CUTOFF</div><div style={{color:"#ccc",fontSize:22,fontWeight:800}}>{required}</div></div>
+      <div style={{background:passed?`${neon.green}22`:`${neon.pink}22`,color:passed?neon.green:neon.pink,borderRadius:8,padding:"6px 12px",fontSize:12,fontWeight:700}}>{passed?"✓ Eligible":"✗ Below"}</div>
+    </div>
+  );
+}
+
+function UniversityCard({uni,idx}){
+  const [expanded,setExpanded]=React.useState(false);
+  const c=uni.color;
+  return(
+    <div style={{background:"linear-gradient(135deg,#0d0d1a,#12122a)",border:`1px solid ${c}33`,borderRadius:20,overflow:"hidden",boxShadow:expanded?`0 0 40px ${c}22`:"0 4px 20px #00000066",animation:`fadeSlideUp 0.5s ease ${idx*0.12}s both`}}>
+      
+      {/* Header */}
+      <div style={{background:`linear-gradient(135deg,${c}18,${c}08)`,borderBottom:`1px solid ${c}22`,padding:"20px 24px",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:12}}>
+        <div style={{display:"flex",alignItems:"center",gap:14}}>
+          <div style={{width:48,height:48,borderRadius:14,background:`linear-gradient(135deg,${c}44,${c}22)`,border:`2px solid ${c}66`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,fontWeight:900,color:c,flexShrink:0}}>#{uni.rank}</div>
+          <div>
+            <div style={{color:"#fff",fontSize:16,fontWeight:800}}>{uni.name}</div>
+            <div style={{display:"flex",gap:6,marginTop:4,flexWrap:"wrap"}}>
+              <Tag label={uni.type} color={c}/><Tag label={uni.state} color="#888"/><Tag label={uni.duration} color="#888"/>
+            </div>
+          </div>
+        </div>
+        <div style={{textAlign:"center",minWidth:80}}>
+          <div style={{fontSize:30,fontWeight:900,color:c,textShadow:`0 0 20px ${c}`}}>{uni.match}%</div>
+          <div style={{color:"#888",fontSize:11}}>MATCH</div>
+          <MatchBar pct={uni.match} color={c}/>
+        </div>
+      </div>
+
+      {/* Quick info */}
+      <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",borderBottom:`1px solid ${c}15`}}>
+        {[{icon:"🎓",label:"Course",val:uni.course},{icon:"💰",label:"Fees/Session",val:`${uni.fees.min}–${uni.fees.max}`},{icon:"📅",label:"Screening",val:uni.screeningDate}].map((item,i)=>(
+          <div key={i} style={{padding:"14px 16px",borderRight:i<2?`1px solid ${c}15`:"none"}}>
+            <div style={{color:"#666",fontSize:10,marginBottom:4}}>{item.icon} {item.label}</div>
+            <div style={{color:"#ddd",fontSize:12,fontWeight:600}}>{item.val}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Expanded */}
+      {expanded&&(
+        <div style={{padding:"20px 24px",display:"flex",flexDirection:"column",gap:16}}>
+          <div>
+            <div style={{color:"#888",fontSize:11,marginBottom:8,textTransform:"uppercase",letterSpacing:1}}>JAMB Score Comparison</div>
+            <ScorePill required={uni.jamb.required} student={uni.jamb.student}/>
+          </div>
+          <div>
+            <div style={{color:"#888",fontSize:11,marginBottom:8,textTransform:"uppercase",letterSpacing:1}}>O'Level Requirements</div>
+            <div style={{display:"flex",flexDirection:"column",gap:6}}>
+              {uni.olevel.map((sub,i)=>(
+                <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",background:sub.has?`${neon.green}0a`:`${neon.pink}0a`,border:`1px solid ${sub.has?neon.green:neon.pink}22`,borderRadius:8,padding:"8px 14px"}}>
+                  <span style={{color:sub.has?"#ccc":"#888",fontSize:13}}>{sub.subject}</span>
+                  <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                    <span style={{color:sub.has?neon.green:neon.pink,fontSize:12,fontWeight:700,background:sub.has?`${neon.green}15`:`${neon.pink}15`,padding:"2px 8px",borderRadius:6}}>{sub.grade}</span>
+                    <span style={{fontSize:14}}>{sub.has?"✅":"❌"}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <div style={{color:"#888",fontSize:11,marginBottom:8,textTransform:"uppercase",letterSpacing:1}}>🎁 Available Scholarships</div>
+            <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+              {uni.scholarships.map((s,i)=>(
+                <span key={i} style={{background:`${neon.yellow}15`,color:neon.yellow,border:`1px solid ${neon.yellow}33`,borderRadius:8,fontSize:12,padding:"6px 12px",fontWeight:600}}>🏆 {s}</span>
+              ))}
+            </div>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+            <div style={{background:`${neon.pink}0f`,border:`1px solid ${neon.pink}22`,borderRadius:10,padding:"12px 16px"}}>
+              <div style={{color:"#888",fontSize:10,marginBottom:4}}>⏰ APPLICATION DEADLINE</div>
+              <div style={{color:neon.pink,fontWeight:700,fontSize:13}}>{uni.deadline}</div>
+            </div>
+            <div style={{background:`${neon.cyan}0f`,border:`1px solid ${neon.cyan}22`,borderRadius:10,padding:"12px 16px"}}>
+              <div style={{color:"#888",fontSize:10,marginBottom:4}}>✅ ACCREDITATION</div>
+              <div style={{color:neon.cyan,fontWeight:700,fontSize:13}}>{uni.accreditation}</div>
+            </div>
+          </div>
+          <button style={{background:`linear-gradient(135deg,${c},${c}99)`,color:"#000",fontWeight:800,fontSize:14,border:"none",borderRadius:12,padding:"14px",cursor:"pointer",width:"100%",boxShadow:`0 4px 20px ${c}44`}}>
+            Apply to {uni.shortName} →
+          </button>
+        </div>
+      )}
+
+      <button onClick={()=>setExpanded(!expanded)} style={{background:`${c}0f`,color:c,border:"none",borderTop:`1px solid ${c}22`,width:"100%",padding:"10px",cursor:"pointer",fontSize:12,fontWeight:700,letterSpacing:1}}>
+        {expanded?"▲ COLLAPSE":"▼ VIEW FULL DETAILS"}
+      </button>
+    </div>
+  );
+}
+
+function App(){
+  const [step,setStep]=React.useState(0);
+  const [showResults,setShowResults]=React.useState(false);
+  const [loading,setLoading]=React.useState(false);
+  const [form,setForm]=React.useState({
+    jambScore:"",course:"",state:"",institutionType:"",
+    budgetConcern:"",budgetRange:"",accommodation:"",
+    waecGrades:{Mathematics:"A1","English Language":"B2",Physics:"B3",Chemistry:"C4"}
+  });
+
+  const upd=(k,v)=>setForm(f=>({...f,[k]:v}));
+
+  const handleSubmit=()=>{
+    setLoading(true);
+    setTimeout(()=>{setLoading(false);setShowResults(true);setStep(3);},3000);
+  };
+
+  const inp=(color)=>({width:"100%",background:"#0d0d1a",border:`1.5px solid ${color}33`,borderRadius:10,padding:"12px 16px",color:"#fff",fontSize:14,outline:"none"});
+  const lbl={color:"#aaa",fontSize:11,fontWeight:700,letterSpacing:0.5,textTransform:"uppercase",marginBottom:6,display:"block"};
+  const pill=(active,color,label,onClick)=>(
+    <button onClick={onClick} style={{flex:1,padding:"11px 8px",background:active?`${color}22`:"#0d0d1a",border:`1.5px solid ${active?color+"66":"#2a2a3a"}`,borderRadius:10,color:active?color:"#666",fontSize:12,fontWeight:700,cursor:"pointer",transition:"all 0.2s"}}>
+      {label}
+    </button>
+  );
+
+  return(
+    <div style={{minHeight:"100vh",background:"linear-gradient(135deg,#080810,#0d0d1a,#080810)",fontFamily:"'Segoe UI',sans-serif",color:"#fff"}}>
+
+      {/* Nav */}
+      <nav style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"16px 32px",borderBottom:"1px solid #ffffff0d",background:"#08081099",backdropFilter:"blur(20px)",position:"sticky",top:0,zIndex:100}}>
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <div style={{width:36,height:36,borderRadius:10,background:`linear-gradient(135deg,${neon.cyan},${neon.purple})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18}}>🎓</div>
+          <span style={{fontSize:20,fontWeight:900}}>Edu<span style={{color:neon.cyan}}>Guide</span></span>
+        </div>
+        <div style={{display:"flex",gap:8}}>
+          {["Practice","Admissions","Scholarships"].map((item,i)=>(
+            <button key={item} style={{background:i===1?`${neon.cyan}18`:"transparent",color:i===1?neon.cyan:"#888",border:`1px solid ${i===1?neon.cyan+"44":"transparent"}`,borderRadius:8,padding:"8px 16px",fontSize:13,fontWeight:600,cursor:"pointer"}}>{item}</button>
+          ))}
+        </div>
+      </nav>
+
+      <div style={{maxWidth:1000,margin:"0 auto",padding:"36px 20px"}}>
+
+        {/* Hero */}
+        {!showResults&&!loading&&(
+          <div style={{textAlign:"center",marginBottom:40,animation:"fadeSlideUp 0.6s ease both"}}>
+            <div style={{display:"inline-block",background:`${neon.cyan}18`,border:`1px solid ${neon.cyan}33`,borderRadius:999,padding:"6px 18px",fontSize:11,color:neon.cyan,fontWeight:700,marginBottom:16,letterSpacing:1}}>✦ AI-POWERED UNIVERSITY MATCHING</div>
+            <h1 style={{fontSize:44,fontWeight:900,margin:"0 0 12px",background:`linear-gradient(135deg,#fff 40%,${neon.cyan})`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",lineHeight:1.1}}>Find Your Perfect<br/>University Match</h1>
+            <p style={{color:"#888",fontSize:16,maxWidth:440,margin:"0 auto"}}>Tell us about yourself — we'll match you with the top 5 universities for your course, score, and budget.</p>
+          </div>
+        )}
+
+        {showResults?(
+          /* RESULTS */
+          <div style={{animation:"fadeSlideUp 0.5s ease both"}}>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:28,flexWrap:"wrap",gap:12}}>
+              <div>
+                <h2 style={{fontSize:26,fontWeight:900,margin:0}}>Your Top <span style={{color:neon.cyan}}>5 Matches</span></h2>
+                <p style={{color:"#888",margin:"4px 0 0",fontSize:13}}>JAMB {form.jambScore||"241"} · {form.course||"Computer Science"} · {form.institutionType||"All Types"}</p>
+              </div>
+              <button onClick={()=>{setShowResults(false);setStep(0);}} style={{background:`${neon.purple}18`,color:neon.purple,border:`1px solid ${neon.purple}44`,borderRadius:10,padding:"10px 20px",fontSize:13,fontWeight:700,cursor:"pointer"}}>← New Search</button>
+            </div>
+
+            {/* Stats */}
+            <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:28}}>
+              {[{label:"Universities",val:"5",color:neon.cyan},{label:"Your Score",val:form.jambScore||"241",color:neon.green},{label:"Best Match",val:"94%",color:neon.purple},{label:"Scholarships",val:"9",color:neon.yellow}].map(({label,val,color})=>(
+                <div key={label} style={{background:`${color}0f`,border:`1px solid ${color}22`,borderRadius:14,padding:"14px",textAlign:"center"}}>
+                  <div style={{fontSize:26,fontWeight:900,color}}>{val}</div>
+                  <div style={{color:"#888",fontSize:11,marginTop:2}}>{label}</div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{display:"flex",flexDirection:"column",gap:14}}>
+              {universities.map((uni,i)=><UniversityCard key={i} uni={uni} idx={i}/>)}
+            </div>
+          </div>
+
+        ):loading?(
+          /* LOADING */
+          <div style={{textAlign:"center",padding:"80px 0",animation:"fadeSlideUp 0.4s ease both"}}>
+            <div style={{width:64,height:64,margin:"0 auto 24px",border:`3px solid ${neon.cyan}33`,borderTop:`3px solid ${neon.cyan}`,borderRadius:"50%",animation:"spin 0.8s linear infinite"}}/>
+            <div style={{color:neon.cyan,fontSize:18,fontWeight:700,marginBottom:16}}>Finding your matches...</div>
+            {["Scanning JAMB brochure...","Checking school fees online...","Matching O'Level requirements...","Ranking top 5 universities..."].map((msg,i)=>(
+              <div key={i} style={{color:"#555",fontSize:13,marginTop:10,animation:`pulse 1.5s ease ${i*0.4}s infinite`}}>{msg}</div>
+            ))}
+          </div>
+
+        ):(
+          /* FORM */
+          <div style={{display:"grid",gridTemplateColumns:"200px 1fr",gap:24,alignItems:"start"}}>
+
+            {/* Sidebar */}
+            <div style={{background:"#0d0d1a",border:"1px solid #ffffff0f",borderRadius:18,padding:"20px",position:"sticky",top:80,animation:"fadeSlideUp 0.5s ease both"}}>
+              <div style={{color:"#666",fontSize:10,fontWeight:700,marginBottom:16,letterSpacing:1}}>YOUR PROGRESS</div>
+              {steps.slice(0,3).map((s,i)=>{
+                const active=step===i;const done=step>i;
+                const c=[neon.cyan,neon.purple,neon.green][i];
+                return(
+                  <div key={i} onClick={()=>done&&setStep(i)} style={{display:"flex",alignItems:"center",gap:10,padding:"10px 12px",borderRadius:12,marginBottom:6,background:active?`${c}15`:"transparent",border:`1px solid ${active?c+"33":"transparent"}`,cursor:done?"pointer":"default"}}>
+                    <div style={{width:26,height:26,borderRadius:"50%",background:done?`${neon.green}22`:active?`${c}22`:"#161625",border:`2px solid ${done?neon.green:active?c:"#333"}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,color:done?neon.green:active?c:"#555",fontWeight:800,flexShrink:0}}>
+                      {done?"✓":i+1}
+                    </div>
+                    <span style={{fontSize:12,fontWeight:active?700:500,color:active?"#fff":done?"#777":"#444"}}>{s}</span>
+                  </div>
+                );
+              })}
+              <div style={{marginTop:20,background:`${neon.purple}0f`,border:`1px solid ${neon.purple}22`,borderRadius:12,padding:"12px"}}>
+                <div style={{color:neon.purple,fontSize:10,fontWeight:700,marginBottom:6}}>💡 TIP</div>
+                <div style={{color:"#777",fontSize:11,lineHeight:1.5}}>
+                  {["More accurate grades = better matches!","Include all subjects you've taken.","Honest budget info helps us find value."][step]}
+                </div>
+              </div>
+            </div>
+
+            {/* Form Panel */}
+            <div style={{background:"#0d0d1a",border:"1px solid #ffffff0f",borderRadius:18,padding:"28px",animation:"fadeSlideUp 0.5s ease 0.1s both"}}>
+
+              {step===0&&(
+                <div style={{display:"flex",flexDirection:"column",gap:20}}>
+                  <h3 style={{fontSize:18,fontWeight:800,margin:0}}>👤 Tell Us About You</h3>
+                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14}}>
+                    <div><label style={lbl}>JAMB Score</label><input type="number" placeholder="e.g. 241" value={form.jambScore} onChange={e=>upd("jambScore",e.target.value)} style={inp(neon.cyan)}/></div>
+                    <div><label style={lbl}>Course of Interest</label><input placeholder="e.g. Computer Science" value={form.course} onChange={e=>upd("course",e.target.value)} style={inp(neon.purple)}/></div>
+                    <div><label style={lbl}>Preferred State</label>
+                      <select value={form.state} onChange={e=>upd("state",e.target.value)} style={inp(neon.green)}>
+                        <option value="">Any State</option>
+                        {["Lagos","Abuja","Oyo","Osun","Enugu","Kaduna","Rivers","Kano","Delta","Anambra"].map(s=><option key={s}>{s}</option>)}
+                      </select>
+                    </div>
+                    <div><label style={lbl}>Institution Type</label>
+                      <select value={form.institutionType} onChange={e=>upd("institutionType",e.target.value)} style={inp(neon.pink)}>
+                        <option value="">No Preference</option>
+                        <option>Federal University</option><option>State University</option><option>Private University</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label style={lbl}>Is school fees a concern?</label>
+                    <div style={{display:"flex",gap:8}}>
+                      {["Yes, budget matters","No, quality first","Scholarship only"].map(opt=>pill(form.budgetConcern===opt,neon.yellow,opt,()=>upd("budgetConcern",opt)))}
+                    </div>
+                  </div>
+                  {form.budgetConcern==="Yes, budget matters"&&(
+                    <div><label style={lbl}>Annual Fee Budget</label>
+                      <select value={form.budgetRange} onChange={e=>upd("budgetRange",e.target.value)} style={inp(neon.yellow)}>
+                        <option value="">Select range</option>
+                        <option>Below ₦100,000</option><option>₦100,000 – ₦300,000</option><option>₦300,000 – ₦600,000</option><option>Above ₦600,000</option>
+                      </select>
+                    </div>
+                  )}
+                  <div>
+                    <label style={lbl}>Need on-campus accommodation?</label>
+                    <div style={{display:"flex",gap:8}}>
+                      {["Yes","No","Doesn't matter"].map(opt=>pill(form.accommodation===opt,neon.cyan,opt,()=>upd("accommodation",opt)))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {step===1&&(
+                <div style={{display:"flex",flexDirection:"column",gap:14}}>
+                  <h3 style={{fontSize:18,fontWeight:800,margin:0}}>📚 Your WAEC/NECO Grades</h3>
+                  <p style={{color:"#888",fontSize:13}}>Enter your grades — we'll check them against course requirements.</p>
+                  <div style={{display:"flex",flexDirection:"column",gap:8,maxHeight:440,overflowY:"auto",paddingRight:4}}>
+                    {waecSubjects.map(sub=>(
+                      <div key={sub} style={{display:"flex",alignItems:"center",justifyContent:"space-between",background:"#0a0a18",border:"1px solid #1e1e30",borderRadius:10,padding:"10px 14px"}}>
+                        <span style={{color:"#ccc",fontSize:13}}>{sub}</span>
+                        <select value={form.waecGrades[sub]||""} onChange={e=>upd("waecGrades",{...form.waecGrades,[sub]:e.target.value})} style={{background:"#161625",color:form.waecGrades[sub]?neon.green:"#666",border:`1px solid ${form.waecGrades[sub]?neon.green+"44":"#333"}`,borderRadius:8,padding:"6px 12px",fontSize:13,fontWeight:700,cursor:"pointer"}}>
+                          <option value="">— N/A —</option>
+                          {gradeOptions.map(g=><option key={g}>{g}</option>)}
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {step===2&&(
+                <div style={{display:"flex",flexDirection:"column",gap:18}}>
+                  <h3 style={{fontSize:18,fontWeight:800,margin:0}}>🎯 Final Preferences</h3>
+                  {[{q:"How important is research output?",key:"research",opts:["Very Important","Somewhat","Not Important"],c:neon.purple},{q:"Preferred campus size?",key:"campusSize",opts:["Large (10k+)","Medium","Small & Intimate"],c:neon.cyan},{q:"Goal after graduation?",key:"goal",opts:["Employment","Masters/PhD","Entrepreneurship"],c:neon.green}].map(({q,key,opts,c})=>(
+                    <div key={key}>
+                      <label style={lbl}>{q}</label>
+                      <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+                        {opts.map(opt=>pill(form[key]===opt,c,opt,()=>upd(key,opt)))}
+                      </div>
+                    </div>
+                  ))}
+                  <div style={{background:`${neon.cyan}0a`,border:`1px solid ${neon.cyan}22`,borderRadius:14,padding:"16px 18px",marginTop:4}}>
+                    <div style={{color:neon.cyan,fontSize:11,fontWeight:700,marginBottom:10}}>📋 PROFILE SUMMARY</div>
+                    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+                      {[["JAMB Score",form.jambScore||"—"],["Course",form.course||"—"],["State",form.state||"Any"],["Institution",form.institutionType||"Any"],["Budget",form.budgetConcern||"—"]].map(([k,v])=>(
+                        <div key={k}><span style={{color:"#666",fontSize:11}}>{k}: </span><span style={{color:"#ddd",fontSize:12,fontWeight:600}}>{v}</span></div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Nav buttons */}
+              <div style={{display:"flex",justifyContent:"space-between",marginTop:28,paddingTop:20,borderTop:"1px solid #ffffff0a"}}>
+                <button onClick={()=>setStep(s=>Math.max(0,s-1))} disabled={step===0} style={{background:step===0?"transparent":"#161625",color:step===0?"#333":"#888",border:`1px solid ${step===0?"#1a1a1a":"#2a2a2a"}`,borderRadius:10,padding:"12px 22px",fontSize:13,fontWeight:700,cursor:step===0?"not-allowed":"pointer"}}>← Back</button>
+                {step<2?(
+                  <button onClick={()=>setStep(s=>s+1)} style={{background:`linear-gradient(135deg,${neon.cyan},${neon.purple})`,color:"#000",fontWeight:800,fontSize:14,border:"none",borderRadius:10,padding:"12px 28px",cursor:"pointer",boxShadow:`0 4px 20px ${neon.cyan}33`}}>Continue →</button>
+                ):(
+                  <button onClick={handleSubmit} style={{background:`linear-gradient(135deg,${neon.green},${neon.cyan})`,color:"#000",fontWeight:800,fontSize:14,border:"none",borderRadius:10,padding:"12px 32px",cursor:"pointer",boxShadow:`0 4px 24px ${neon.green}44`}}>🔍 Find My Universities</button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>,document.getElementById('root'));
+</script>
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduGuide</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080810;font-family:'Segoe UI',sans-serif;color:#fff;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:#0d0d1a}
+::-webkit-scrollbar-thumb{background:#2a2a3a;border-radius:99px}
+select option{background:#1a1a2e;color:#fff}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes popIn{0%{transform:scale(0.8);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 20px #00f5ff33}50%{box-shadow:0 0 40px #00f5ff88}}
+@keyframes streakPop{0%{transform:scale(1)}50%{transform:scale(1.4)}100%{transform:scale(1)}}
+@keyframes progressFill{from{width:0}to{width:var(--target-width)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+
+const {useState, useEffect, useRef} = React;
+
+// ── Config ────────────────────────────────────────────────────────────────
+const API = "http://127.0.0.1:8000";
+const N = {cyan:"#00f5ff",purple:"#bf00ff",green:"#00ff88",pink:"#ff0080",yellow:"#ffdd00",orange:"#ff8800"};
+
+// ── Helpers ───────────────────────────────────────────────────────────────
+const api = async (path, method="GET", body=null) => {
+  const opts = {method, headers:{"Content-Type":"application/json"}};
+  if(body) opts.body = JSON.stringify(body);
+  const res = await fetch(`${API}${path}`, opts);
+  if(!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+  return res.json();
+};
+
+const Tag = ({label, color}) => (
+  <span style={{background:`${color}18`,color,border:`1px solid ${color}44`,borderRadius:999,fontSize:11,padding:"3px 10px",fontWeight:600}}>{label}</span>
+);
+
+const Spinner = ({color=N.cyan, size=48}) => (
+  <div style={{width:size,height:size,border:`3px solid ${color}22`,borderTop:`3px solid ${color}`,borderRadius:"50%",animation:"spin 0.8s linear infinite"}}/>
+);
+
+const Toast = ({msg, type}) => (
+  <div style={{position:"fixed",top:80,right:20,background:type==="error"?`${N.pink}22`:`${N.green}22`,border:`1px solid ${type==="error"?N.pink:N.green}66`,borderRadius:12,padding:"12px 20px",color:type==="error"?N.pink:N.green,fontWeight:700,fontSize:14,zIndex:9999,animation:"fadeUp 0.3s ease both",backdropFilter:"blur(10px)"}}>
+    {type==="error"?"❌":"✅"} {msg}
+  </div>
+);
+
+// ── Shared Layout ─────────────────────────────────────────────────────────
+function Nav({page, setPage, apiOk}) {
+  return (
+    <nav style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"14px 32px",borderBottom:"1px solid #ffffff0d",background:"#08081099",backdropFilter:"blur(20px)",position:"sticky",top:0,zIndex:200}}>
+      <div style={{display:"flex",alignItems:"center",gap:10}}>
+        <div style={{width:36,height:36,borderRadius:10,background:`linear-gradient(135deg,${N.cyan},${N.purple})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,animation:"float 3s ease infinite"}}>🎓</div>
+        <span style={{fontSize:20,fontWeight:900}}>Edu<span style={{color:N.cyan}}>Guide</span></span>
+        <span style={{marginLeft:8,background:apiOk?`${N.green}18`:`${N.pink}18`,color:apiOk?N.green:N.pink,border:`1px solid ${apiOk?N.green:N.pink}44`,borderRadius:999,fontSize:10,padding:"2px 8px",fontWeight:700}}>{apiOk?"● LIVE":"● OFFLINE"}</span>
+      </div>
+      <div style={{display:"flex",gap:6}}>
+        {[{id:"admission",label:"🎓 Admissions"},{id:"practice",label:"🏋️ Practice"},{id:"chat",label:"💬 Chatbot"}].map(({id,label})=>(
+          <button key={id} onClick={()=>setPage(id)} style={{background:page===id?`${N.cyan}18`:"transparent",color:page===id?N.cyan:"#777",border:`1px solid ${page===id?N.cyan+"44":"transparent"}`,borderRadius:8,padding:"8px 16px",fontSize:13,fontWeight:700,cursor:"pointer",transition:"all 0.2s"}}>
+            {label}
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// ADMISSION FEATURE
+// ═════════════════════════════════════════════════════════════════════════════
+
+const WAEC_SUBJECTS = ["Mathematics","English Language","Physics","Chemistry","Biology","Further Mathematics","Economics","Government","Literature","Geography","Accounting","Commerce"];
+const GRADES = ["A1","B2","B3","C4","C5","C6","D7","E8","F9"];
+const UNI_COLORS = [N.cyan,N.purple,N.green,N.pink,N.yellow];
+
+function AdmissionPage() {
+  const [step, setStep] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [results, setResults] = useState(null);
+  const [error, setError] = useState(null);
+  const [validating, setValidating] = useState(false);
+  const [validation, setValidation] = useState(null);
+  const [expandedCard, setExpandedCard] = useState(null);
+  const [form, setForm] = useState({
+    jamb_score:"", course:"", preferred_state:"", institution_type:"",
+    budget_concern:"", budget_range:"", accommodation:"",
+    research_importance:"", campus_size:"", career_goal:"",
+    waec_grades:{}
+  });
+
+  const upd = (k,v) => setForm(f=>({...f,[k]:v}));
+  const updGrade = (subj,grade) => setForm(f=>({...f,waec_grades:{...f.waec_grades,[subj]:grade}}));
+
+  const inp = (color) => ({width:"100%",background:"#0a0a18",border:`1.5px solid ${color}33`,borderRadius:10,padding:"11px 14px",color:"#fff",fontSize:14,outline:"none"});
+  const lbl = {color:"#aaa",fontSize:11,fontWeight:700,letterSpacing:0.5,textTransform:"uppercase",marginBottom:6,display:"block"};
+
+  const Pill = ({active, color, label, onClick}) => (
+    <button onClick={onClick} style={{flex:1,padding:"10px 6px",background:active?`${color}22`:"#0a0a18",border:`1.5px solid ${active?color+"66":"#1e1e30"}`,borderRadius:10,color:active?color:"#555",fontSize:12,fontWeight:700,cursor:"pointer",transition:"all 0.2s",minWidth:80}}>
+      {label}
+    </button>
+  );
+
+  const handleValidate = async () => {
+    if(!form.jamb_score || !form.course) return;
+    setValidating(true);
+    try {
+      const res = await api("/admission/validate-profile","POST",{
+        jamb_score:parseInt(form.jamb_score),
+        course:form.course,
+        waec_grades:form.waec_grades,
+        preferred_state:form.preferred_state||null,
+        institution_type:form.institution_type||null,
+        budget_concern:form.budget_concern||null,
+        budget_range:form.budget_range||null,
+        accommodation:form.accommodation||null,
+      });
+      setValidation(res);
+    } catch(e) { setError("Validation failed: "+e.message); }
+    setValidating(false);
+  };
+
+  const handleSubmit = async () => {
+    setLoading(true); setError(null); setResults(null);
+    try {
+      const res = await api("/admission/recommend","POST",{
+        jamb_score:parseInt(form.jamb_score)||0,
+        course:form.course,
+        preferred_state:form.preferred_state||null,
+        institution_type:form.institution_type||null,
+        budget_concern:form.budget_concern||null,
+        budget_range:form.budget_range||null,
+        accommodation:form.accommodation||null,
+        research_importance:form.research_importance||null,
+        campus_size:form.campus_size||null,
+        career_goal:form.career_goal||null,
+        waec_grades:form.waec_grades,
+      });
+      setResults(res);
+      setStep(3);
+    } catch(e) { setError("Search failed: "+e.message); }
+    setLoading(false);
+  };
+
+  const MatchBar = ({pct, color}) => (
+    <div style={{background:"#1a1a2e",borderRadius:999,height:8,overflow:"hidden",width:"100%",marginTop:4}}>
+      <div style={{height:"100%",borderRadius:999,width:`${pct}%`,background:`linear-gradient(90deg,${color},${color}99)`,boxShadow:`0 0 8px ${color}`,transition:"width 1.2s ease"}}/>
+    </div>
+  );
+
+  const UniCard = ({uni, idx}) => {
+    const c = UNI_COLORS[idx % 5];
+    const expanded = expandedCard === idx;
+    const j = uni.jamb || {};
+    return (
+      <div style={{background:"linear-gradient(135deg,#0d0d1a,#12122a)",border:`1px solid ${c}33`,borderRadius:20,overflow:"hidden",boxShadow:expanded?`0 0 40px ${c}22`:"0 4px 20px #00000066",animation:`fadeUp 0.5s ease ${idx*0.1}s both`,transition:"box-shadow 0.3s"}}>
+        {/* Header */}
+        <div style={{background:`linear-gradient(135deg,${c}18,${c}08)`,borderBottom:`1px solid ${c}22`,padding:"18px 22px",display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:10}}>
+          <div style={{display:"flex",alignItems:"center",gap:12}}>
+            <div style={{width:46,height:46,borderRadius:14,background:`linear-gradient(135deg,${c}44,${c}22)`,border:`2px solid ${c}66`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:17,fontWeight:900,color:c,flexShrink:0}}>#{uni.rank||idx+1}</div>
+            <div>
+              <div style={{color:"#fff",fontSize:15,fontWeight:800}}>{uni.university_name}</div>
+              <div style={{display:"flex",gap:5,marginTop:4,flexWrap:"wrap"}}>
+                <Tag label={uni.type||"Federal"} color={c}/>
+                <Tag label={uni.state||""} color="#666"/>
+                {uni.duration_years && <Tag label={`${uni.duration_years} Yrs`} color="#666"/>}
+              </div>
+            </div>
+          </div>
+          <div style={{textAlign:"center",minWidth:80}}>
+            <div style={{fontSize:28,fontWeight:900,color:c,textShadow:`0 0 15px ${c}`}}>{uni.match_percentage||0}%</div>
+            <div style={{color:"#666",fontSize:10}}>MATCH</div>
+            <MatchBar pct={uni.match_percentage||0} color={c}/>
+          </div>
+        </div>
+
+        {/* Quick row */}
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",borderBottom:`1px solid ${c}15`}}>
+          {[
+            {icon:"🎓",label:"Course",val:uni.course_offered||form.course},
+            {icon:"💰",label:"Fees/Session",val:uni.fees?`${uni.fees.min_naira}–${uni.fees.max_naira}`:"See website"},
+            {icon:"📅",label:"Screening",val:uni.screening?.date_range||"TBA"},
+          ].map((item,i)=>(
+            <div key={i} style={{padding:"12px 14px",borderRight:i<2?`1px solid ${c}15`:"none"}}>
+              <div style={{color:"#555",fontSize:10,marginBottom:3}}>{item.icon} {item.label}</div>
+              <div style={{color:"#ccc",fontSize:12,fontWeight:600}}>{item.val}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* Expanded */}
+        {expanded && (
+          <div style={{padding:"18px 22px",display:"flex",flexDirection:"column",gap:14}}>
+            {/* Match reason */}
+            {uni.match_reason && (
+              <div style={{background:`${c}0a`,border:`1px solid ${c}22`,borderRadius:10,padding:"10px 14px",color:"#bbb",fontSize:13,lineHeight:1.5}}>
+                💡 {uni.match_reason}
+              </div>
+            )}
+
+            {/* JAMB */}
+            <div>
+              <div style={{color:"#666",fontSize:10,marginBottom:8,textTransform:"uppercase",letterSpacing:1}}>JAMB Score</div>
+              <div style={{background:j.eligible?`${N.green}15`:`${N.pink}15`,border:`1px solid ${j.eligible?N.green:N.pink}44`,borderRadius:10,padding:"10px 14px",display:"flex",alignItems:"center",justifyContent:"space-between",gap:10}}>
+                <div><div style={{color:"#666",fontSize:10}}>YOUR SCORE</div><div style={{color:j.eligible?N.green:N.pink,fontSize:22,fontWeight:800}}>{j.student_score||form.jamb_score}</div></div>
+                <div style={{color:"#333",fontSize:16}}>vs</div>
+                <div><div style={{color:"#666",fontSize:10}}>CUTOFF</div><div style={{color:"#ccc",fontSize:22,fontWeight:800}}>{j.required_cutoff||200}</div></div>
+                <div style={{background:j.eligible?`${N.green}22`:`${N.pink}22`,color:j.eligible?N.green:N.pink,borderRadius:8,padding:"6px 12px",fontSize:12,fontWeight:700}}>{j.eligible?"✓ Eligible":"✗ Below"}</div>
+              </div>
+            </div>
+
+            {/* O'Level */}
+            {uni.olevel_requirements?.length>0 && (
+              <div>
+                <div style={{color:"#666",fontSize:10,marginBottom:8,textTransform:"uppercase",letterSpacing:1}}>O'Level Requirements</div>
+                <div style={{display:"flex",flexDirection:"column",gap:5}}>
+                  {uni.olevel_requirements.map((s,i)=>(
+                    <div key={i} style={{display:"flex",justifyContent:"space-between",alignItems:"center",background:s.has_pass?`${N.green}0a`:`${N.pink}0a`,border:`1px solid ${s.has_pass?N.green:N.pink}22`,borderRadius:8,padding:"7px 12px"}}>
+                      <span style={{color:s.has_pass?"#ccc":"#777",fontSize:13}}>{s.subject}</span>
+                      <div style={{display:"flex",gap:6,alignItems:"center"}}>
+                        <span style={{color:s.has_pass?N.green:N.pink,fontSize:11,fontWeight:700,background:s.has_pass?`${N.green}15`:`${N.pink}15`,padding:"2px 7px",borderRadius:5}}>{s.student_grade}</span>
+                        <span>{s.has_pass?"✅":"❌"}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* JAMB subjects */}
+            {uni.jamb_subjects?.length>0 && (
+              <div>
+                <div style={{color:"#666",fontSize:10,marginBottom:8,textTransform:"uppercase",letterSpacing:1}}>JAMB Subject Combination</div>
+                <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+                  {uni.jamb_subjects.map((s,i)=><span key={i} style={{background:`${c}15`,color:c,border:`1px solid ${c}33`,borderRadius:7,fontSize:12,padding:"5px 11px",fontWeight:600}}>{s}</span>)}
+                </div>
+              </div>
+            )}
+
+            {/* Scholarships */}
+            {uni.scholarships?.length>0 && (
+              <div>
+                <div style={{color:"#666",fontSize:10,marginBottom:8,textTransform:"uppercase",letterSpacing:1}}>🎁 Scholarships Available</div>
+                <div style={{display:"flex",flexDirection:"column",gap:6}}>
+                  {uni.scholarships.map((s,i)=>(
+                    <div key={i} style={{background:`${N.yellow}0f`,border:`1px solid ${N.yellow}22`,borderRadius:8,padding:"8px 12px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                      <div><div style={{color:N.yellow,fontWeight:700,fontSize:13}}>🏆 {s.name}</div>{s.eligibility&&<div style={{color:"#888",fontSize:11,marginTop:2}}>{s.eligibility}</div>}</div>
+                      {s.url&&<a href={s.url} target="_blank" style={{color:N.cyan,fontSize:11,textDecoration:"none",fontWeight:600}}>Apply →</a>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Deadline + accreditation */}
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+              <div style={{background:`${N.pink}0f`,border:`1px solid ${N.pink}22`,borderRadius:10,padding:"11px 14px"}}>
+                <div style={{color:"#666",fontSize:10,marginBottom:3}}>⏰ DEADLINE</div>
+                <div style={{color:N.pink,fontWeight:700,fontSize:13}}>{uni.application_deadline||"Check website"}</div>
+              </div>
+              <div style={{background:`${N.cyan}0f`,border:`1px solid ${N.cyan}22`,borderRadius:10,padding:"11px 14px"}}>
+                <div style={{color:"#666",fontSize:10,marginBottom:3}}>✅ STATUS</div>
+                <div style={{color:N.cyan,fontWeight:700,fontSize:13}}>{uni.accreditation||"NUC Accredited"}</div>
+              </div>
+            </div>
+
+            {/* Notable features */}
+            {uni.notable_features?.length>0 && (
+              <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+                {uni.notable_features.map((f,i)=><span key={i} style={{background:"#1a1a2e",border:"1px solid #2a2a3a",borderRadius:7,fontSize:11,padding:"4px 10px",color:"#aaa"}}>⭐ {f}</span>)}
+              </div>
+            )}
+
+            {uni.website && (
+              <a href={uni.website} target="_blank" style={{display:"block",background:`linear-gradient(135deg,${c},${c}99)`,color:"#000",fontWeight:800,fontSize:14,textDecoration:"none",textAlign:"center",borderRadius:12,padding:"13px",boxShadow:`0 4px 20px ${c}44`}}>
+                Visit {uni.short_name||"University"} Website →
+              </a>
+            )}
+          </div>
+        )}
+
+        <button onClick={()=>setExpandedCard(expanded?null:idx)} style={{background:`${c}0f`,color:c,border:"none",borderTop:`1px solid ${c}22`,width:"100%",padding:"9px",cursor:"pointer",fontSize:11,fontWeight:700,letterSpacing:1}}>
+          {expanded?"▲ COLLAPSE":"▼ VIEW FULL DETAILS"}
+        </button>
+      </div>
+    );
+  };
+
+  if(loading) return (
+    <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",minHeight:"60vh",gap:20}}>
+      <Spinner size={64}/>
+      <div style={{color:N.cyan,fontSize:18,fontWeight:700}}>Finding your matches...</div>
+      {["Scanning JAMB brochure...","Checking school fees online...","Matching O'Level requirements...","Ranking top 5 universities..."].map((m,i)=>(
+        <div key={i} style={{color:"#444",fontSize:13,animation:`pulse 1.5s ease ${i*0.4}s infinite`}}>{m}</div>
+      ))}
+    </div>
+  );
+
+  if(results?.recommendations?.length>0) return (
+    <div style={{maxWidth:900,margin:"0 auto",padding:"32px 20px",animation:"fadeUp 0.5s ease both"}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:24,flexWrap:"wrap",gap:12}}>
+        <div>
+          <h2 style={{fontSize:24,fontWeight:900,margin:0}}>Your Top <span style={{color:N.cyan}}>5 Matches</span></h2>
+          <p style={{color:"#666",margin:"4px 0 0",fontSize:13}}>JAMB {form.jamb_score} · {form.course}</p>
+        </div>
+        <button onClick={()=>{setResults(null);setStep(0);setExpandedCard(null);}} style={{background:`${N.purple}18`,color:N.purple,border:`1px solid ${N.purple}44`,borderRadius:10,padding:"9px 18px",fontSize:13,fontWeight:700,cursor:"pointer"}}>← New Search</button>
+      </div>
+
+      {/* Meta stats */}
+      <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:24}}>
+        {[
+          {label:"Universities",val:results.meta?.total_found||5,c:N.cyan},
+          {label:"Your Score",val:form.jamb_score,c:N.green},
+          {label:"Best Match",val:`${results.meta?.best_match_percentage||0}%`,c:N.purple},
+          {label:"Scholarships",val:results.meta?.scholarship_count||0,c:N.yellow},
+        ].map(({label,val,c})=>(
+          <div key={label} style={{background:`${c}0f`,border:`1px solid ${c}22`,borderRadius:14,padding:"14px",textAlign:"center"}}>
+            <div style={{fontSize:24,fontWeight:900,color:c}}>{val}</div>
+            <div style={{color:"#666",fontSize:11,marginTop:2}}>{label}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={{display:"flex",flexDirection:"column",gap:14}}>
+        {results.recommendations.map((uni,i)=><UniCard key={i} uni={uni} idx={i}/>)}
+      </div>
+    </div>
+  );
+
+  // FORM
+  const steps = ["Your Profile","Academics","Preferences"];
+  return (
+    <div style={{maxWidth:960,margin:"0 auto",padding:"32px 20px"}}>
+      {error && <Toast msg={error} type="error"/>}
+
+      {/* Hero */}
+      {step===0 && (
+        <div style={{textAlign:"center",marginBottom:36,animation:"fadeUp 0.5s ease both"}}>
+          <div style={{display:"inline-block",background:`${N.cyan}18`,border:`1px solid ${N.cyan}33`,borderRadius:999,padding:"5px 16px",fontSize:11,color:N.cyan,fontWeight:700,marginBottom:14,letterSpacing:1}}>✦ AI-POWERED UNIVERSITY MATCHING</div>
+          <h1 style={{fontSize:40,fontWeight:900,margin:"0 0 10px",background:`linear-gradient(135deg,#fff 40%,${N.cyan})`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",lineHeight:1.1}}>Find Your Perfect<br/>University Match</h1>
+          <p style={{color:"#777",fontSize:15,maxWidth:420,margin:"0 auto"}}>Fill in your details below and we'll match you with the top 5 universities for your course and score.</p>
+        </div>
+      )}
+
+      <div style={{display:"grid",gridTemplateColumns:"190px 1fr",gap:22,alignItems:"start"}}>
+        {/* Sidebar */}
+        <div style={{background:"#0d0d1a",border:"1px solid #ffffff0f",borderRadius:16,padding:"18px",position:"sticky",top:80,animation:"fadeUp 0.5s ease both"}}>
+          <div style={{color:"#555",fontSize:10,fontWeight:700,marginBottom:14,letterSpacing:1}}>PROGRESS</div>
+          {steps.map((s,i)=>{
+            const active=step===i,done=step>i,c=[N.cyan,N.purple,N.green][i];
+            return(
+              <div key={i} onClick={()=>done&&setStep(i)} style={{display:"flex",alignItems:"center",gap:10,padding:"9px 11px",borderRadius:11,marginBottom:5,background:active?`${c}15`:"transparent",border:`1px solid ${active?c+"33":"transparent"}`,cursor:done?"pointer":"default",transition:"all 0.2s"}}>
+                <div style={{width:24,height:24,borderRadius:"50%",background:done?`${N.green}22`:active?`${c}22`:"#0f0f1e",border:`2px solid ${done?N.green:active?c:"#222"}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,color:done?N.green:active?c:"#444",fontWeight:800,flexShrink:0}}>
+                  {done?"✓":i+1}
+                </div>
+                <span style={{fontSize:12,fontWeight:active?700:500,color:active?"#fff":done?"#666":"#333"}}>{s}</span>
+              </div>
+            );
+          })}
+
+          {/* Validation box */}
+          {validation && (
+            <div style={{marginTop:16,background:`${validation.ready_to_search?N.green:N.yellow}0a`,border:`1px solid ${validation.ready_to_search?N.green:N.yellow}22`,borderRadius:11,padding:"11px"}}>
+              <div style={{color:validation.ready_to_search?N.green:N.yellow,fontSize:10,fontWeight:700,marginBottom:6}}>
+                {validation.ready_to_search?"✅ READY":"⚠️ PROFILE CHECK"}
+              </div>
+              <div style={{color:"#888",fontSize:11,lineHeight:1.5}}>{validation.jamb_band}</div>
+              <div style={{color:"#888",fontSize:11,marginTop:4}}>O'Level: {validation.passed_count} passes</div>
+              {validation.warnings?.map((w,i)=>(
+                <div key={i} style={{color:N.pink,fontSize:10,marginTop:4}}>⚠ {w}</div>
+              ))}
+            </div>
+          )}
+
+          <div style={{marginTop:14,background:`${N.purple}0a`,border:`1px solid ${N.purple}22`,borderRadius:11,padding:"11px"}}>
+            <div style={{color:N.purple,fontSize:10,fontWeight:700,marginBottom:5}}>💡 TIP</div>
+            <div style={{color:"#666",fontSize:11,lineHeight:1.5}}>
+              {["Accurate scores = better matches!","Grade every subject you've taken.","Be honest about budget for best value."][step]}
+            </div>
+          </div>
+        </div>
+
+        {/* Form panel */}
+        <div style={{background:"#0d0d1a",border:"1px solid #ffffff0f",borderRadius:16,padding:"26px",animation:"fadeUp 0.5s ease 0.1s both"}}>
+
+          {step===0 && (
+            <div style={{display:"flex",flexDirection:"column",gap:18}}>
+              <h3 style={{fontSize:17,fontWeight:800,margin:0}}>👤 Your Profile</h3>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:13}}>
+                <div>
+                  <label style={lbl}>JAMB Score *</label>
+                  <input type="number" placeholder="e.g. 241" value={form.jamb_score} onChange={e=>upd("jamb_score",e.target.value)} style={inp(N.cyan)}/>
+                </div>
+                <div>
+                  <label style={lbl}>Course of Interest *</label>
+                  <input placeholder="e.g. Computer Science" value={form.course} onChange={e=>upd("course",e.target.value)} style={inp(N.purple)}/>
+                </div>
+                <div>
+                  <label style={lbl}>Preferred State</label>
+                  <select value={form.preferred_state} onChange={e=>upd("preferred_state",e.target.value)} style={inp(N.green)}>
+                    <option value="">Any State</option>
+                    {["Lagos","Abuja","Oyo","Osun","Enugu","Kaduna","Rivers","Kano","Delta","Anambra","Imo","Edo"].map(s=><option key={s}>{s}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label style={lbl}>Institution Type</label>
+                  <select value={form.institution_type} onChange={e=>upd("institution_type",e.target.value)} style={inp(N.pink)}>
+                    <option value="">No Preference</option>
+                    <option>Federal University</option>
+                    <option>State University</option>
+                    <option>Private University</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label style={lbl}>Is school fees a concern?</label>
+                <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+                  {["Yes, budget matters","No, quality first","Scholarship only"].map(o=>(
+                    <Pill key={o} active={form.budget_concern===o} color={N.yellow} label={o} onClick={()=>upd("budget_concern",o)}/>
+                  ))}
+                </div>
+              </div>
+              {form.budget_concern==="Yes, budget matters" && (
+                <div>
+                  <label style={lbl}>Annual Fee Budget</label>
+                  <select value={form.budget_range} onChange={e=>upd("budget_range",e.target.value)} style={inp(N.yellow)}>
+                    <option value="">Select range</option>
+                    <option>Below ₦100,000</option>
+                    <option>₦100,000 – ₦300,000</option>
+                    <option>₦300,000 – ₦600,000</option>
+                    <option>Above ₦600,000</option>
+                  </select>
+                </div>
+              )}
+              <div>
+                <label style={lbl}>Need accommodation?</label>
+                <div style={{display:"flex",gap:8}}>
+                  {["Yes","No","Doesn't matter"].map(o=>(
+                    <Pill key={o} active={form.accommodation===o} color={N.cyan} label={o} onClick={()=>upd("accommodation",o)}/>
+                  ))}
+                </div>
+              </div>
+              {form.jamb_score && form.course && (
+                <button onClick={handleValidate} disabled={validating} style={{background:`${N.green}18`,color:N.green,border:`1px solid ${N.green}44`,borderRadius:10,padding:"10px",fontSize:13,fontWeight:700,cursor:"pointer",width:"100%"}}>
+                  {validating?"Checking...":"⚡ Quick Eligibility Check"}
+                </button>
+              )}
+            </div>
+          )}
+
+          {step===1 && (
+            <div style={{display:"flex",flexDirection:"column",gap:14}}>
+              <h3 style={{fontSize:17,fontWeight:800,margin:0}}>📚 WAEC / NECO Grades</h3>
+              <p style={{color:"#666",fontSize:13}}>Enter your grades — we'll match them against university requirements.</p>
+              <div style={{display:"flex",flexDirection:"column",gap:7,maxHeight:420,overflowY:"auto",paddingRight:4}}>
+                {WAEC_SUBJECTS.map(sub=>(
+                  <div key={sub} style={{display:"flex",alignItems:"center",justifyContent:"space-between",background:"#0a0a18",border:"1px solid #1a1a2a",borderRadius:10,padding:"9px 13px"}}>
+                    <span style={{color:"#ccc",fontSize:13}}>{sub}</span>
+                    <select value={form.waec_grades[sub]||""} onChange={e=>updGrade(sub,e.target.value)} style={{background:"#161625",color:form.waec_grades[sub]?N.green:"#555",border:`1px solid ${form.waec_grades[sub]?N.green+"44":"#2a2a3a"}`,borderRadius:8,padding:"5px 11px",fontSize:13,fontWeight:700,cursor:"pointer",outline:"none"}}>
+                      <option value="">— N/A —</option>
+                      {GRADES.map(g=><option key={g}>{g}</option>)}
+                    </select>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step===2 && (
+            <div style={{display:"flex",flexDirection:"column",gap:18}}>
+              <h3 style={{fontSize:17,fontWeight:800,margin:0}}>🎯 Final Preferences</h3>
+              {[
+                {q:"Research importance?",k:"research_importance",opts:["Very Important","Somewhat","Not Important"],c:N.purple},
+                {q:"Campus size?",k:"campus_size",opts:["Large (10k+)","Medium","Small & Intimate"],c:N.cyan},
+                {q:"Goal after graduation?",k:"career_goal",opts:["Employment","Masters/PhD","Entrepreneurship"],c:N.green},
+              ].map(({q,k,opts,c})=>(
+                <div key={k}>
+                  <label style={lbl}>{q}</label>
+                  <div style={{display:"flex",gap:7,flexWrap:"wrap"}}>
+                    {opts.map(o=><Pill key={o} active={form[k]===o} color={c} label={o} onClick={()=>upd(k,o)}/>)}
+                  </div>
+                </div>
+              ))}
+              <div style={{background:`${N.cyan}0a`,border:`1px solid ${N.cyan}22`,borderRadius:13,padding:"15px 17px"}}>
+                <div style={{color:N.cyan,fontSize:10,fontWeight:700,marginBottom:9}}>📋 PROFILE SUMMARY</div>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7}}>
+                  {[["JAMB",form.jamb_score||"—"],["Course",form.course||"—"],["State",form.preferred_state||"Any"],["Type",form.institution_type||"Any"],["Budget",form.budget_concern||"—"]].map(([k,v])=>(
+                    <div key={k}><span style={{color:"#555",fontSize:11}}>{k}: </span><span style={{color:"#ddd",fontSize:12,fontWeight:600}}>{v}</span></div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div style={{display:"flex",justifyContent:"space-between",marginTop:26,paddingTop:18,borderTop:"1px solid #ffffff08"}}>
+            <button onClick={()=>setStep(s=>Math.max(0,s-1))} disabled={step===0} style={{background:step===0?"transparent":"#161625",color:step===0?"#2a2a2a":"#777",border:`1px solid ${step===0?"#111":"#2a2a2a"}`,borderRadius:10,padding:"11px 20px",fontSize:13,fontWeight:700,cursor:step===0?"not-allowed":"pointer"}}>← Back</button>
+            {step<2?(
+              <button onClick={()=>setStep(s=>s+1)} disabled={step===0&&(!form.jamb_score||!form.course)} style={{background:step===0&&(!form.jamb_score||!form.course)?`${N.cyan}44`:`linear-gradient(135deg,${N.cyan},${N.purple})`,color:"#000",fontWeight:800,fontSize:14,border:"none",borderRadius:10,padding:"11px 26px",cursor:"pointer",boxShadow:`0 4px 20px ${N.cyan}33`,transition:"all 0.2s"}}>Continue →</button>
+            ):(
+              <button onClick={handleSubmit} style={{background:`linear-gradient(135deg,${N.green},${N.cyan})`,color:"#000",fontWeight:800,fontSize:14,border:"none",borderRadius:10,padding:"11px 28px",cursor:"pointer",boxShadow:`0 4px 24px ${N.green}44`}}>🔍 Find My Universities</button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// PRACTICE FEATURE
+// ═════════════════════════════════════════════════════════════════════════════
+
+function PracticePage() {
+  const [screen, setScreen] = useState("setup"); // setup | loading | quiz | result
+  const [form, setForm] = useState({exam_type:"jamb",subject:"Mathematics",university:"",total_questions:10});
+  const [session, setSession] = useState(null);
+  const [sessionId] = useState("practice_"+Math.random().toString(36).slice(2));
+  const [currentQ, setCurrentQ] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const [feedback, setFeedback] = useState(null);
+  const [score, setScore] = useState(0);
+  const [qNum, setQNum] = useState(1);
+  const [streak, setStreak] = useState(0);
+  const [maxStreak, setMaxStreak] = useState(0);
+  const [weakTopics, setWeakTopics] = useState({});
+  const [strongTopics, setStrongTopics] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [toast, setToast] = useState(null);
+  const [answerLoading, setAnswerLoading] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(null);
+  const timerRef = useRef(null);
+
+  const showToast = (msg, type="success") => {
+    setToast({msg, type});
+    setTimeout(()=>setToast(null), 3000);
+  };
+
+  // Parse question text from message
+  const parseQuestion = (message) => {
+    if(!message) return null;
+    const lines = message.split("\n").map(l=>l.trim()).filter(Boolean);
+    let questionText = "", options = {}, qFound = false;
+    for(let line of lines) {
+      const optMatch = line.match(/^\*{0,2}([A-D])\){0,1}\*{0,2}[).]?\s+(.+)/);
+      if(optMatch) { options[optMatch[1]] = optMatch[2].replace(/\*+/g,"").trim(); }
+      else if(line.includes("Question") && line.includes("of")) { qFound = true; }
+      else if(qFound && !questionText && line.length>10 && !line.startsWith("*")) { questionText = line; }
+    }
+    if(!questionText) { const qLine = lines.find(l=>l.includes("?")); if(qLine) questionText = qLine.replace(/\*+/g,"").trim(); }
+    return Object.keys(options).length>=2 ? {question:questionText||"See question above", options} : null;
+  };
+
+  const startSession = async () => {
+    setLoading(true); setError(null);
+    try {
+      const body = {session_id:sessionId, exam_type:form.exam_type, subject:form.subject, total_questions:form.total_questions};
+      if(form.exam_type==="post_jamb") body.university = form.university;
+      const res = await api("/practice/start","POST",body);
+      setSession(res);
+      const parsed = parseQuestion(res.message);
+      setCurrentQ(parsed || {question:res.message, options:{}});
+      setQNum(1); setScore(0); setStreak(0); setMaxStreak(0);
+      setWeakTopics({}); setStrongTopics({});
+      setSelected(null); setFeedback(null);
+      startTimer();
+      setScreen("quiz");
+    } catch(e) { setError("Could not start session: "+e.message); }
+    setLoading(false);
+  };
+
+  const startTimer = () => {
+    if(timerRef.current) clearInterval(timerRef.current);
+    setTimeLeft(90);
+    timerRef.current = setInterval(()=>{
+      setTimeLeft(t=>{
+        if(t<=1){ clearInterval(timerRef.current); handleTimeout(); return 0; }
+        return t-1;
+      });
+    },1000);
+  };
+
+  const handleTimeout = () => {
+    setFeedback({is_correct:false, message:"⏰ Time's up! Moving to the next question...", auto:true});
+    setTimeout(()=>submitAnswer("A", true),1500);
+  };
+
+  const submitAnswer = async (answer, isTimeout=false) => {
+    if(answerLoading) return;
+    if(timerRef.current) clearInterval(timerRef.current);
+    setAnswerLoading(true);
+    try {
+      const res = await api("/practice/answer","POST",{session_id:sessionId, answer:answer||selected});
+      const correct = res.is_correct;
+
+      setScore(res.score||0);
+      setWeakTopics(res.weak_topics||{});
+      setStrongTopics(res.strong_topics||{});
+
+      if(correct) {
+        const newStreak = streak+1;
+        setStreak(newStreak);
+        setMaxStreak(m=>Math.max(m,newStreak));
+        showToast(newStreak>=3?`🔥 ${newStreak} streak!`:"✅ Correct!", "success");
+      } else {
+        setStreak(0);
+        showToast("❌ Wrong answer","error");
+      }
+
+      setFeedback({is_correct:correct, message:res.message, is_last:res.status==="completed"});
+
+      if(res.status==="completed") {
+        setScreen("result");
+      } else {
+        setTimeout(()=>{
+          const parsed = parseQuestion(res.message);
+          if(parsed) { setCurrentQ(parsed); setSelected(null); setFeedback(null); setQNum(q=>q+1); startTimer(); }
+        }, correct?1400:2800);
+      }
+    } catch(e) { showToast("Error submitting answer","error"); }
+    setAnswerLoading(false);
+  };
+
+  const quitSession = async () => {
+    if(timerRef.current) clearInterval(timerRef.current);
+    try { await api("/practice/quit","POST",{session_id:sessionId}); } catch{}
+    setScreen("result");
+  };
+
+  const reset = () => { setScreen("setup"); setSession(null); setCurrentQ(null); setFeedback(null); setSelected(null); };
+
+  const total = form.total_questions;
+  const pct = total>0?Math.round((score/Math.min(qNum,total))*100):0;
+  const timePct = timeLeft!==null?(timeLeft/90)*100:100;
+  const timeColor = timeLeft>30?N.green:timeLeft>10?N.yellow:N.pink;
+
+  // SETUP SCREEN
+  if(screen==="setup") return (
+    <div style={{maxWidth:680,margin:"0 auto",padding:"40px 20px",animation:"fadeUp 0.5s ease both"}}>
+      {toast && <Toast msg={toast.msg} type={toast.type}/>}
+      <div style={{textAlign:"center",marginBottom:36}}>
+        <div style={{fontSize:52,marginBottom:12,animation:"float 3s ease infinite"}}>🏋️</div>
+        <h1 style={{fontSize:36,fontWeight:900,margin:"0 0 10px",background:`linear-gradient(135deg,#fff 40%,${N.purple})`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>Practice Mode</h1>
+        <p style={{color:"#777",fontSize:15}}>Test yourself with real WAEC, JAMB, and Post-JAMB questions</p>
+      </div>
+
+      <div style={{background:"#0d0d1a",border:"1px solid #ffffff0f",borderRadius:18,padding:"28px",display:"flex",flexDirection:"column",gap:20}}>
+        {error && <div style={{background:`${N.pink}15`,border:`1px solid ${N.pink}33`,borderRadius:10,padding:"12px",color:N.pink,fontSize:13}}>{error}</div>}
+
+        {/* Exam type */}
+        <div>
+          <label style={{color:"#aaa",fontSize:11,fontWeight:700,letterSpacing:0.5,textTransform:"uppercase",display:"block",marginBottom:10}}>Exam Type</label>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10}}>
+            {[{id:"jamb",icon:"📝",label:"JAMB",desc:"UTME prep"},{id:"waec",icon:"📚",label:"WAEC",desc:"O'Level prep"},{id:"post_jamb",icon:"🏫",label:"Post-JAMB",desc:"Screening prep"}].map(({id,icon,label,desc})=>(
+              <button key={id} onClick={()=>setForm(f=>({...f,exam_type:id}))} style={{background:form.exam_type===id?`${N.purple}22`:"#0a0a18",border:`2px solid ${form.exam_type===id?N.purple+"66":"#1a1a2a"}`,borderRadius:12,padding:"16px 10px",cursor:"pointer",transition:"all 0.2s",textAlign:"center"}}>
+                <div style={{fontSize:24,marginBottom:6}}>{icon}</div>
+                <div style={{color:form.exam_type===id?N.purple:"#ccc",fontWeight:700,fontSize:14}}>{label}</div>
+                <div style={{color:"#555",fontSize:11,marginTop:3}}>{desc}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Subject */}
+        <div>
+          <label style={{color:"#aaa",fontSize:11,fontWeight:700,letterSpacing:0.5,textTransform:"uppercase",display:"block",marginBottom:8}}>Subject</label>
+          <select value={form.subject} onChange={e=>setForm(f=>({...f,subject:e.target.value}))} style={{width:"100%",background:"#0a0a18",border:`1.5px solid ${N.cyan}33`,borderRadius:10,padding:"11px 14px",color:"#fff",fontSize:14,outline:"none"}}>
+            {["Mathematics","English Language","Physics","Chemistry","Biology","Economics","Government","Literature","Geography","Accounting","Commerce","Further Mathematics"].map(s=><option key={s}>{s}</option>)}
+          </select>
+        </div>
+
+        {/* University (Post-JAMB only) */}
+        {form.exam_type==="post_jamb" && (
+          <div>
+            <label style={{color:"#aaa",fontSize:11,fontWeight:700,letterSpacing:0.5,textTransform:"uppercase",display:"block",marginBottom:8}}>University</label>
+            <input placeholder="e.g. University of Lagos" value={form.university} onChange={e=>setForm(f=>({...f,university:e.target.value}))} style={{width:"100%",background:"#0a0a18",border:`1.5px solid ${N.pink}33`,borderRadius:10,padding:"11px 14px",color:"#fff",fontSize:14,outline:"none"}}/>
+          </div>
+        )}
+
+        {/* Question count */}
+        <div>
+          <label style={{color:"#aaa",fontSize:11,fontWeight:700,letterSpacing:0.5,textTransform:"uppercase",display:"block",marginBottom:8}}>Number of Questions: <span style={{color:N.cyan}}>{form.total_questions}</span></label>
+          <input type="range" min={5} max={40} step={5} value={form.total_questions} onChange={e=>setForm(f=>({...f,total_questions:parseInt(e.target.value)}))} style={{width:"100%",accentColor:N.cyan}}/>
+          <div style={{display:"flex",justifyContent:"space-between",color:"#444",fontSize:11,marginTop:4}}>
+            <span>5 (Quick)</span><span>20 (Standard)</span><span>40 (Full)</span>
+          </div>
+        </div>
+
+        {/* Stats preview */}
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10}}>
+          {[{icon:"⏱️",label:"Time/Question",val:"90 sec"},{icon:"🎯",label:"Questions",val:form.total_questions},{icon:"🏆",label:"Pass Score",val:"60%"}].map(({icon,label,val})=>(
+            <div key={label} style={{background:"#0a0a18",border:"1px solid #1a1a2a",borderRadius:10,padding:"12px",textAlign:"center"}}>
+              <div style={{fontSize:20,marginBottom:4}}>{icon}</div>
+              <div style={{color:"#ccc",fontWeight:700,fontSize:15}}>{val}</div>
+              <div style={{color:"#555",fontSize:10,marginTop:2}}>{label}</div>
+            </div>
+          ))}
+        </div>
+
+        <button onClick={startSession} disabled={loading||(form.exam_type==="post_jamb"&&!form.university)} style={{background:`linear-gradient(135deg,${N.purple},${N.cyan})`,color:"#000",fontWeight:800,fontSize:15,border:"none",borderRadius:12,padding:"15px",cursor:"pointer",boxShadow:`0 4px 24px ${N.purple}44`,opacity:(form.exam_type==="post_jamb"&&!form.university)?0.5:1,transition:"all 0.2s"}}>
+          {loading?<div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:10}}><Spinner size={20} color="#000"/>Loading questions...</div>:"🚀 Start Practice Session"}
+        </button>
+      </div>
+    </div>
+  );
+
+  // LOADING SCREEN
+  if(screen==="loading") return (
+    <div style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",minHeight:"60vh",gap:20}}>
+      <Spinner size={64} color={N.purple}/>
+      <div style={{color:N.purple,fontSize:18,fontWeight:700}}>Preparing your questions...</div>
+    </div>
+  );
+
+  // QUIZ SCREEN
+  if(screen==="quiz") return (
+    <div style={{maxWidth:720,margin:"0 auto",padding:"24px 20px",animation:"fadeUp 0.4s ease both"}}>
+      {toast && <Toast msg={toast.msg} type={toast.type}/>}
+
+      {/* Top HUD */}
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:10,marginBottom:20}}>
+        {[
+          {icon:"📊",label:"Score",val:`${score}/${qNum-1}`,color:N.cyan},
+          {icon:"🔥",label:"Streak",val:streak,color:streak>=3?N.orange:N.yellow,anim:streak>=3},
+          {icon:"📝",label:"Question",val:`${qNum}/${total}`,color:N.purple},
+          {icon:"💪",label:"Accuracy",val:`${pct}%`,color:pct>=60?N.green:N.pink},
+        ].map(({icon,label,val,color,anim})=>(
+          <div key={label} style={{background:`${color}0f`,border:`1px solid ${color}22`,borderRadius:12,padding:"10px 12px",textAlign:"center",animation:anim?"streakPop 0.5s ease":"none"}}>
+            <div style={{fontSize:14}}>{icon}</div>
+            <div style={{color,fontSize:18,fontWeight:900,marginTop:2}}>{val}</div>
+            <div style={{color:"#555",fontSize:10}}>{label}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Progress bar */}
+      <div style={{background:"#1a1a2e",borderRadius:999,height:6,marginBottom:16,overflow:"hidden"}}>
+        <div style={{height:"100%",width:`${((qNum-1)/total)*100}%`,background:`linear-gradient(90deg,${N.purple},${N.cyan})`,transition:"width 0.5s ease",boxShadow:`0 0 10px ${N.cyan}66`}}/>
+      </div>
+
+      {/* Timer */}
+      {timeLeft!==null && (
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16}}>
+          <div style={{background:"#1a1a2e",borderRadius:999,height:8,flex:1,overflow:"hidden"}}>
+            <div style={{height:"100%",width:`${timePct}%`,background:`linear-gradient(90deg,${timeColor},${timeColor}99)`,transition:"width 1s linear",boxShadow:`0 0 8px ${timeColor}`}}/>
+          </div>
+          <span style={{color:timeColor,fontSize:14,fontWeight:800,minWidth:30,textAlign:"right"}}>{timeLeft}s</span>
+        </div>
+      )}
+
+      {/* Question card */}
+      <div style={{background:"linear-gradient(135deg,#0d0d1a,#12122a)",border:`1px solid ${N.purple}33`,borderRadius:20,padding:"26px",marginBottom:16,boxShadow:`0 0 40px ${N.purple}11`}}>
+        <div style={{color:"#777",fontSize:11,marginBottom:12,textTransform:"uppercase",letterSpacing:1}}>
+          {form.exam_type.toUpperCase()} · {form.subject}
+        </div>
+        <p style={{color:"#fff",fontSize:16,lineHeight:1.6,fontWeight:500,margin:0}}>
+          {currentQ?.question || "Loading question..."}
+        </p>
+      </div>
+
+      {/* Options */}
+      {currentQ?.options && Object.keys(currentQ.options).length>0 ? (
+        <div style={{display:"flex",flexDirection:"column",gap:10,marginBottom:20}}>
+          {Object.entries(currentQ.options).map(([key,val])=>{
+            const isSel = selected===key;
+            const showCorrect = feedback && key===feedback.correct_answer;
+            const showWrong = feedback && isSel && !feedback.is_correct;
+            let bg = "#0d0d1a", border = "#1e1e30", color = "#ccc";
+            if(isSel && !feedback){bg=`${N.purple}22`;border=N.purple+"66";color=N.purple;}
+            if(showCorrect){bg=`${N.green}22`;border=N.green+"66";color=N.green;}
+            if(showWrong){bg=`${N.pink}22`;border=N.pink+"66";color=N.pink;}
+            return(
+              <button key={key} disabled={!!feedback||answerLoading}
+                onClick={()=>{ if(!feedback){ setSelected(key); submitAnswer(key); }}}
+                style={{display:"flex",alignItems:"center",gap:14,background:bg,border:`2px solid ${border}`,borderRadius:13,padding:"14px 18px",cursor:feedback?"default":"pointer",transition:"all 0.2s",animation:showWrong?"shake 0.4s ease":showCorrect?"popIn 0.4s ease":"none",textAlign:"left",width:"100%"}}>
+                <div style={{width:32,height:32,borderRadius:"50%",background:isSel||showCorrect||showWrong?`${color}22`:"#161625",border:`2px solid ${color}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:800,color,flexShrink:0}}>
+                  {showCorrect?"✓":showWrong?"✗":key}
+                </div>
+                <span style={{color,fontSize:14,fontWeight:isSel?600:400}}>{val}</span>
+              </button>
+            );
+          })}
+        </div>
+      ):(
+        <div style={{color:"#666",fontSize:13,textAlign:"center",padding:"20px",background:"#0a0a18",borderRadius:12,marginBottom:20}}>
+          Parsing question... Please wait.
+        </div>
+      )}
+
+      {/* Feedback */}
+      {feedback && !feedback.is_last && (
+        <div style={{background:feedback.is_correct?`${N.green}15`:`${N.pink}15`,border:`1px solid ${feedback.is_correct?N.green:N.pink}33`,borderRadius:14,padding:"16px 18px",marginBottom:16,animation:"popIn 0.3s ease both"}}>
+          <div style={{color:feedback.is_correct?N.green:N.pink,fontWeight:700,fontSize:14,marginBottom:6}}>
+            {feedback.is_correct?"✅ Correct!":"❌ Wrong answer"}
+          </div>
+          <div style={{color:"#aaa",fontSize:13,lineHeight:1.5}}>
+            {feedback.message?.split("\n").find(l=>l.includes("Explanation:")|| l.includes("explanation:"))||feedback.message?.split("\n")[1]||""}
+          </div>
+          {answerLoading && <div style={{color:"#666",fontSize:12,marginTop:8,animation:"pulse 1s infinite"}}>Loading next question...</div>}
+        </div>
+      )}
+
+      {/* Quit button */}
+      <button onClick={quitSession} style={{background:"transparent",color:"#444",border:"1px solid #222",borderRadius:10,padding:"9px 20px",fontSize:12,fontWeight:600,cursor:"pointer",width:"100%"}}>
+        End Session Early
+      </button>
+    </div>
+  );
+
+  // RESULT SCREEN
+  if(screen==="result") {
+    const finalPct = total>0?Math.round((score/total)*100):0;
+    const grade = finalPct>=80?"🏆 Excellent":finalPct>=60?"👍 Good":finalPct>=40?"📚 Fair":"⚠️ Needs Work";
+    const gradeColor = finalPct>=80?N.green:finalPct>=60?N.cyan:finalPct>=40?N.yellow:N.pink;
+    const weakArr = Object.entries(weakTopics).sort((a,b)=>b[1]-a[1]);
+    const strongArr = Object.entries(strongTopics).sort((a,b)=>b[1]-a[1]);
+
+    return(
+      <div style={{maxWidth:680,margin:"0 auto",padding:"32px 20px",animation:"fadeUp 0.5s ease both"}}>
+        {/* Result card */}
+        <div style={{background:"linear-gradient(135deg,#0d0d1a,#12122a)",border:`1px solid ${gradeColor}33`,borderRadius:24,padding:"32px",marginBottom:20,textAlign:"center",boxShadow:`0 0 60px ${gradeColor}22`}}>
+          <div style={{fontSize:52,marginBottom:12,animation:"float 3s ease infinite"}}>{finalPct>=80?"🏆":finalPct>=60?"🎉":finalPct>=40?"📚":"💪"}</div>
+          <div style={{fontSize:64,fontWeight:900,color:gradeColor,textShadow:`0 0 30px ${gradeColor}`,marginBottom:4}}>{finalPct}%</div>
+          <div style={{color:"#fff",fontSize:22,fontWeight:800,marginBottom:4}}>{grade}</div>
+          <div style={{color:"#666",fontSize:14}}>{score} correct out of {total} questions</div>
+
+          {/* Arc progress */}
+          <div style={{display:"flex",justifyContent:"center",gap:20,marginTop:20}}>
+            {[{label:"Score",val:`${score}/${total}`,c:gradeColor},{label:"Best Streak",val:`🔥${maxStreak}`,c:N.orange},{label:"Accuracy",val:`${finalPct}%`,c:N.cyan}].map(({label,val,c})=>(
+              <div key={label} style={{background:`${c}0f`,border:`1px solid ${c}22`,borderRadius:12,padding:"12px 18px",minWidth:90}}>
+                <div style={{color:c,fontSize:20,fontWeight:800}}>{val}</div>
+                <div style={{color:"#666",fontSize:11,marginTop:2}}>{label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Weak/Strong topics */}
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:14,marginBottom:16}}>
+          <div style={{background:"#0d0d1a",border:`1px solid ${N.pink}22`,borderRadius:16,padding:"18px"}}>
+            <div style={{color:N.pink,fontSize:12,fontWeight:700,marginBottom:12}}>📖 REVIEW THESE</div>
+            {weakArr.length>0?weakArr.slice(0,4).map(([t,n])=>(
+              <div key={t} style={{display:"flex",justifyContent:"space-between",marginBottom:8,borderBottom:"1px solid #1a1a2a",paddingBottom:8}}>
+                <span style={{color:"#bbb",fontSize:13}}>{t}</span>
+                <span style={{color:N.pink,fontSize:12,fontWeight:700}}>{n}✗</span>
+              </div>
+            )):<div style={{color:"#555",fontSize:13}}>No weak areas!</div>}
+          </div>
+          <div style={{background:"#0d0d1a",border:`1px solid ${N.green}22`,borderRadius:16,padding:"18px"}}>
+            <div style={{color:N.green,fontSize:12,fontWeight:700,marginBottom:12}}>💪 YOUR STRENGTHS</div>
+            {strongArr.length>0?strongArr.slice(0,4).map(([t,n])=>(
+              <div key={t} style={{display:"flex",justifyContent:"space-between",marginBottom:8,borderBottom:"1px solid #1a1a2a",paddingBottom:8}}>
+                <span style={{color:"#bbb",fontSize:13}}>{t}</span>
+                <span style={{color:N.green,fontSize:12,fontWeight:700}}>{n}✓</span>
+              </div>
+            )):<div style={{color:"#555",fontSize:13}}>Keep practicing!</div>}
+          </div>
+        </div>
+
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+          <button onClick={reset} style={{background:`linear-gradient(135deg,${N.purple},${N.cyan})`,color:"#000",fontWeight:800,fontSize:14,border:"none",borderRadius:12,padding:"14px",cursor:"pointer",boxShadow:`0 4px 20px ${N.purple}44`}}>
+            🔄 New Session
+          </button>
+          <button onClick={()=>{ reset(); setForm(f=>({...f,subject:weakArr[0]?.[0]||f.subject})); }} style={{background:`${N.orange}18`,color:N.orange,border:`1px solid ${N.orange}44`,borderRadius:12,padding:"14px",fontSize:14,fontWeight:700,cursor:"pointer"}}>
+            📖 Practice Weak Topics
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// CHATBOT FEATURE
+// ═════════════════════════════════════════════════════════════════════════════
+
+function ChatPage() {
+  const [messages, setMessages] = useState([{role:"bot",text:"👋 Hi! I'm your EduGuide assistant. Ask me about JAMB requirements, scholarships, screening dates, or anything about Nigerian university admissions!",time:new Date().toLocaleTimeString()}]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [sessionId] = useState("chat_"+Math.random().toString(36).slice(2));
+  const bottomRef = useRef(null);
+
+  useEffect(()=>{ bottomRef.current?.scrollIntoView({behavior:"smooth"}); },[messages]);
+
+  const send = async () => {
+    const msg = input.trim();
+    if(!msg || loading) return;
+    setInput("");
+    setMessages(m=>[...m,{role:"user",text:msg,time:new Date().toLocaleTimeString()}]);
+    setLoading(true);
+    try {
+      const res = await api("/chat","POST",{message:msg, session_id:sessionId, user_profile:{olevel_subjects:{},jamb_score:0,preferred_courses:[],preferred_universities:[],state_of_origin:""}});
+      setMessages(m=>[...m,{role:"bot",text:res.message,sources:res.sources,suggestions:res.suggested_questions,time:new Date().toLocaleTimeString()}]);
+    } catch(e) {
+      setMessages(m=>[...m,{role:"bot",text:"❌ Connection error. Make sure the API is running at http://127.0.0.1:8000",time:new Date().toLocaleTimeString()}]);
+    }
+    setLoading(false);
+  };
+
+  const quickAsk = (q) => { setInput(q); setTimeout(()=>document.getElementById("chatSend")?.click(),100); };
+
+  return(
+    <div style={{maxWidth:780,margin:"0 auto",padding:"24px 20px",display:"flex",flexDirection:"column",height:"calc(100vh - 70px)"}}>
+      <div style={{marginBottom:16}}>
+        <h2 style={{fontSize:22,fontWeight:900,margin:0}}>💬 Admission <span style={{color:N.cyan}}>Chatbot</span></h2>
+        <p style={{color:"#666",fontSize:13,margin:"4px 0 0"}}>Ask anything about Nigerian university admissions</p>
+      </div>
+
+      {/* Messages */}
+      <div style={{flex:1,overflowY:"auto",display:"flex",flexDirection:"column",gap:12,paddingRight:4,marginBottom:16}}>
+        {messages.map((m,i)=>(
+          <div key={i} style={{display:"flex",justifyContent:m.role==="user"?"flex-end":"flex-start",animation:"fadeUp 0.3s ease both"}}>
+            <div style={{maxWidth:"78%"}}>
+              {m.role==="bot" && <div style={{width:28,height:28,borderRadius:8,background:`linear-gradient(135deg,${N.cyan},${N.purple})`,display:"inline-flex",alignItems:"center",justifyContent:"center",fontSize:14,marginBottom:6}}>🎓</div>}
+              <div style={{background:m.role==="user"?`linear-gradient(135deg,${N.purple}44,${N.cyan}22)`:"#0d0d1a",border:`1px solid ${m.role==="user"?N.purple+"44":"#1e1e30"}`,borderRadius:m.role==="user"?"18px 18px 4px 18px":"18px 18px 18px 4px",padding:"12px 16px"}}>
+                <div style={{color:"#ddd",fontSize:14,lineHeight:1.6,whiteSpace:"pre-wrap"}}>{m.text}</div>
+                {m.sources?.length>0 && (
+                  <div style={{marginTop:10,paddingTop:10,borderTop:"1px solid #ffffff0a"}}>
+                    <div style={{color:"#555",fontSize:10,marginBottom:6,textTransform:"uppercase",letterSpacing:1}}>Sources</div>
+                    {m.sources.slice(0,2).map((s,j)=>(
+                      <div key={j} style={{background:"#161625",borderRadius:8,padding:"6px 10px",marginBottom:4}}>
+                        <div style={{color:N.cyan,fontSize:12,fontWeight:600}}>{s.title}</div>
+                        {s.url && <a href={s.url} target="_blank" style={{color:"#666",fontSize:10,textDecoration:"none"}}>{s.url.slice(0,50)}...</a>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {m.suggestions?.length>0 && (
+                <div style={{display:"flex",flexWrap:"wrap",gap:6,marginTop:8}}>
+                  {m.suggestions.map((s,j)=>(
+                    <button key={j} onClick={()=>quickAsk(s)} style={{background:`${N.cyan}0f`,color:N.cyan,border:`1px solid ${N.cyan}22`,borderRadius:999,fontSize:11,padding:"4px 11px",cursor:"pointer",fontWeight:600}}>
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div style={{color:"#333",fontSize:10,marginTop:4,textAlign:m.role==="user"?"right":"left"}}>{m.time}</div>
+            </div>
+          </div>
+        ))}
+        {loading && (
+          <div style={{display:"flex",gap:8,alignItems:"center",padding:"8px 14px",background:"#0d0d1a",border:"1px solid #1e1e30",borderRadius:"18px 18px 18px 4px",width:"fit-content"}}>
+            {[0,1,2].map(i=><div key={i} style={{width:7,height:7,borderRadius:"50%",background:N.cyan,animation:`pulse 1s ease ${i*0.2}s infinite`}}/>)}
+          </div>
+        )}
+        <div ref={bottomRef}/>
+      </div>
+
+      {/* Input */}
+      <div style={{display:"flex",gap:10,background:"#0d0d1a",border:`1px solid ${N.cyan}22`,borderRadius:16,padding:"10px 14px"}}>
+        <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&!e.shiftKey&&send()} placeholder="Ask about courses, scholarships, cutoff marks..." style={{flex:1,background:"transparent",border:"none",color:"#fff",fontSize:14,outline:"none"}}/>
+        <button id="chatSend" onClick={send} disabled={loading||!input.trim()} style={{background:input.trim()?`linear-gradient(135deg,${N.cyan},${N.purple})`:"#1a1a2a",color:input.trim()?"#000":"#444",border:"none",borderRadius:10,padding:"8px 18px",fontWeight:700,fontSize:14,cursor:input.trim()?"pointer":"not-allowed",transition:"all 0.2s"}}>
+          {loading?"...":"Send →"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// ROOT APP
+// ═════════════════════════════════════════════════════════════════════════════
+
+function App() {
+  const [page, setPage] = useState("admission");
+  const [apiOk, setApiOk] = useState(false);
+
+  useEffect(()=>{
+    fetch(`${API}/health`).then(r=>r.ok&&setApiOk(true)).catch(()=>setApiOk(false));
+    const interval = setInterval(()=>{
+      fetch(`${API}/health`).then(r=>r.ok?setApiOk(true):setApiOk(false)).catch(()=>setApiOk(false));
+    },10000);
+    return ()=>clearInterval(interval);
+  },[]);
+
+  return(
+    <div style={{minHeight:"100vh",background:"linear-gradient(135deg,#080810,#0d0d1a,#080810)"}}>
+      <Nav page={page} setPage={setPage} apiOk={apiOk}/>
+      {!apiOk && (
+        <div style={{background:`${N.pink}15`,borderBottom:`1px solid ${N.pink}33`,padding:"10px 32px",display:"flex",alignItems:"center",gap:10}}>
+          <span style={{color:N.pink,fontSize:13,fontWeight:700}}>⚠️ API Offline</span>
+          <span style={{color:"#888",fontSize:13}}>Make sure your FastAPI server is running: <code style={{color:N.cyan,background:"#0a0a18",padding:"2px 8px",borderRadius:5}}>python app.py</code></span>
+        </div>
+      )}
+      {page==="admission" && <AdmissionPage/>}
+      {page==="practice" && <PracticePage/>}
+      {page==="chat" && <ChatPage/>}
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>, document.getElementById("root"));
+</script>
+</body>
+</html>
